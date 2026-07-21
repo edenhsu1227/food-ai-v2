@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>食材管家｜智慧買菜與菜單規劃</title>
+  <meta name="theme-color" content="#173f35" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand-row">
+        <div class="brand-mark">菜</div>
+        <div>
+          <p class="eyebrow">SMART PANTRY</p>
+          <h1>食材管家</h1>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="cloudStatus" class="cloud-status local">本機保存</span>
+        <button id="accountBtn" class="account-btn" aria-label="雲端與帳號設定"><span>☁</span><b id="accountText">設定雲端</b></button>
+        <button id="resetBtn" class="round-btn" aria-label="重設資料">⋯</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="dashboard" class="page active">
+        <section class="hero-card">
+          <div class="hero-top">
+            <div>
+              <p class="hero-kicker">今天也要好好吃飯</p>
+              <h2>嗨，今天買了什麼？</h2>
+            </div>
+            <div class="hero-icon">🥬</div>
+          </div>
+          <div class="budget-row">
+            <div>
+              <span>今日預算餘額</span>
+              <strong id="budgetRemain">NT$ 0</strong>
+            </div>
+            <span id="budgetStatus" class="status-pill">尚未支出</span>
+          </div>
+          <div class="progress-track"><div id="budgetProgress" class="progress-bar"></div></div>
+          <div class="hero-stats">
+            <div><span>今日採買</span><strong id="todaySpend">NT$ 0</strong></div>
+            <div><span>庫存品項</span><strong id="inventoryCount">0 項</strong></div>
+            <div><span>快到期</span><strong id="expiringCount">0 項</strong></div>
+          </div>
+        </section>
+
+        <section class="section-block">
+          <div class="section-heading">
+            <div><p class="eyebrow">QUICK ADD</p><h2>快速記一筆</h2></div>
+            <span class="section-note">約 10 秒完成</span>
+          </div>
+          <div class="quick-chips" id="quickChips">
+            <button type="button" data-name="高麗菜">🥬 高麗菜</button>
+            <button type="button" data-name="雞蛋">🥚 雞蛋</button>
+            <button type="button" data-name="雞肉">🍗 雞肉</button>
+            <button type="button" data-name="豆腐">◻ 豆腐</button>
+            <button type="button" data-name="番茄">🍅 番茄</button>
+          </div>
+
+          <form id="purchaseForm" class="purchase-card">
+            <label class="field featured-field">
+              <span>食材名稱</span>
+              <input id="ingredientName" required placeholder="輸入食材，例如：高麗菜" autocomplete="off" />
+            </label>
+            <div class="form-grid compact-grid">
+              <label class="field"><span>總價</span><div class="input-prefix"><b>NT$</b><input id="totalPrice" required type="number" min="0" step="1" placeholder="45" /></div></label>
+              <label class="field"><span>數量</span><input id="quantity" required type="number" min="0.01" step="0.01" placeholder="1" /></label>
+              <label class="field"><span>單位</span><select id="unit"><option>顆</option><option>包</option><option>盒</option><option>斤</option><option>公斤</option><option>公克</option><option>把</option><option>瓶</option><option>份</option></select></label>
+              <label class="field"><span>保存天數</span><input id="shelfLife" type="number" min="1" step="1" value="5" /></label>
+            </div>
+            <details class="more-fields">
+              <summary>加入購買地點等資訊</summary>
+              <label class="field"><span>購買地點</span><input id="store" placeholder="市場、超市或商店名稱" /></label>
+            </details>
+            <button class="primary-btn full" type="submit"><span>＋</span> 加入採買與庫存</button>
+          </form>
+        </section>
+
+        <section class="section-block">
+          <div class="section-heading"><div><p class="eyebrow">RECENT</p><h2>最近採買</h2></div><span class="section-note">最新 8 筆</span></div>
+          <div id="recentPurchases" class="list purchase-list"></div>
+        </section>
+      </section>
+
+      <section id="inventory" class="page">
+        <section class="page-intro">
+          <div><p class="eyebrow">PANTRY</p><h2>冰箱與庫存</h2><p>先使用快到期食材，減少浪費。</p></div>
+          <div class="page-emoji">🧺</div>
+        </section>
+        <section class="section-block">
+          <div class="search-wrap"><span>⌕</span><input id="inventorySearch" placeholder="搜尋食材名稱" /></div>
+          <div id="inventoryList" class="list inventory-list"></div>
+        </section>
+      </section>
+
+      <section id="planner" class="page">
+        <section class="page-intro planner-intro">
+          <div><p class="eyebrow">MEAL PLANNER</p><h2>今天吃什麼？</h2><p>依照預算、庫存與偏好安排菜單。</p></div>
+          <div class="page-emoji">🍲</div>
+        </section>
+        <section class="section-block">
+          <form id="plannerForm" class="planner-card">
+            <div class="form-grid">
+              <label class="field"><span>今日餐費預算</span><div class="input-prefix"><b>NT$</b><input id="dailyBudget" type="number" min="0" value="300" required /></div></label>
+              <label class="field"><span>用餐人數</span><input id="servings" type="number" min="1" value="2" required /></label>
+              <label class="field full"><span>今天想吃</span><input id="preferences" placeholder="雞肉、湯、清爽料理" /></label>
+              <label class="field full"><span>不想吃／忌口</span><input id="exclusions" placeholder="辣、香菜、油炸" /></label>
+              <label class="field"><span>料理時間</span><select id="maxMinutes"><option value="15">15 分鐘內</option><option value="30" selected>30 分鐘內</option><option value="45">45 分鐘內</option><option value="60">60 分鐘內</option></select></label>
+              <label class="field"><span>餐別</span><select id="mealType"><option>晚餐</option><option>午餐</option><option>早餐</option></select></label>
+            </div>
+            <button class="primary-btn full" type="submit">✨ 幫我設計今日菜單</button>
+          </form>
+        </section>
+        <section id="recipeResult" class="section-block hidden"></section>
+      </section>
+
+      <section id="recipesPage" class="page">
+        <section class="page-intro recipe-intro">
+          <div><p class="eyebrow">MY RECIPES</p><h2>我的食譜庫</h2><p>貼上截圖或輸入文字，建立自己的料理資料。</p></div>
+          <div class="page-emoji">📖</div>
+        </section>
+        <section class="section-block">
+          <button id="openRecipeImport" class="primary-btn full" type="button">＋ 匯入我的食譜</button>
+        </section>
+        <section class="section-block">
+          <div class="section-heading"><div><p class="eyebrow">SAVED RECIPES</p><h2>已保存食譜</h2></div><span id="recipeCount" class="section-note">0 道</span></div>
+          <div id="customRecipeList" class="recipe-library"></div>
+        </section>
+      </section>
+
+      <section id="analytics" class="page">
+        <section class="page-intro analytics-intro">
+          <div><p class="eyebrow">INSIGHTS</p><h2>消費分析</h2><p>掌握採買金額與庫存價值。</p></div>
+          <div class="page-emoji">📊</div>
+        </section>
+        <div class="metric-grid">
+          <article class="metric-card"><div class="metric-icon">$</div><span>本月採買</span><strong id="monthSpend">NT$ 0</strong></article>
+          <article class="metric-card"><div class="metric-icon">∅</div><span>平均每筆</span><strong id="avgPurchase">NT$ 0</strong></article>
+          <article class="metric-card wide"><div class="metric-icon">▦</div><span>估計庫存價值</span><strong id="stockValue">NT$ 0</strong></article>
+        </div>
+        <section class="section-block">
+          <div class="section-heading"><div><p class="eyebrow">TOP SPENDING</p><h2>食材支出排行</h2></div></div>
+          <div id="spendRanking" class="list ranking-list"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav">
+    <button data-page="dashboard" class="active"><span>⌂</span><em>首頁</em></button>
+    <button data-page="inventory"><span>▦</span><em>庫存</em></button>
+    <button data-page="planner" class="nav-main"><span>✦</span><em>吃什麼</em></button>
+    <button data-page="recipesPage"><span>▤</span><em>食譜</em></button>
+    <button data-page="analytics"><span>⌁</span><em>分析</em></button>
+  </nav>
+
+  <dialog id="settingsModal" class="settings-modal">
+    <div class="modal-head"><div><p class="eyebrow">CLOUD DATABASE</p><h2>雲端資料庫</h2></div><button id="closeSettings" class="round-btn" type="button">×</button></div>
+    <p id="accountState" class="modal-note">尚未登入。未登入時資料仍會保存在目前裝置。</p>
+    <section class="settings-section">
+      <h3>1. Supabase 連線</h3>
+      <label class="field"><span>Project URL</span><input id="supabaseUrl" placeholder="https://xxxx.supabase.co"></label>
+      <label class="field"><span>anon public key</span><textarea id="supabaseAnonKey" rows="3" placeholder="eyJhbGciOi..."></textarea></label>
+      <button id="saveCloudConfig" class="secondary-wide" type="button">保存連線設定</button>
+    </section>
+    <section class="settings-section">
+      <h3>2. 帳號登入</h3>
+      <label class="field"><span>電子郵件</span><input id="authEmail" type="email" autocomplete="email"></label>
+      <label class="field"><span>密碼</span><input id="authPassword" type="password" minlength="6" autocomplete="current-password"></label>
+      <div id="authActions" class="auth-actions"><button id="signInBtn" class="primary-btn" type="button">登入</button><button id="signUpBtn" class="secondary-wide" type="button">建立帳號</button></div>
+      <button id="signOutBtn" class="danger-wide hidden" type="button">登出</button>
+    </section>
+    <p class="privacy-note">資料會同時保存在此裝置與你的 Supabase 帳號；雲端同步採用 Supabase Row Level Security，每位使用者只能讀寫自己的資料。</p>
+  </dialog>
+
+
+  <dialog id="recipeImportModal" class="settings-modal recipe-modal">
+    <div class="modal-head"><div><p class="eyebrow">IMPORT RECIPE</p><h2>匯入自己的食譜</h2></div><button id="closeRecipeImport" class="round-btn" type="button">×</button></div>
+    <p class="modal-note">可直接按 Ctrl／Command＋V 貼上截圖，也可從手機相簿選擇。圖片會壓縮後與食譜一起保存。</p>
+    <div id="recipePasteZone" class="paste-zone" tabindex="0">
+      <div id="recipeImageEmpty"><strong>📷 貼上或選擇食譜截圖</strong><span>點此後貼上圖片，或使用下方按鈕</span></div>
+      <img id="recipeImagePreview" class="hidden" alt="食譜截圖預覽">
+    </div>
+    <input id="recipeImageInput" type="file" accept="image/*" capture="environment" hidden>
+    <div class="image-actions"><button id="chooseRecipeImage" class="secondary-wide" type="button">從相簿／相機選擇</button><button id="removeRecipeImage" class="danger-wide hidden" type="button">移除圖片</button></div>
+    <form id="customRecipeForm" class="settings-section recipe-form">
+      <label class="field"><span>食譜名稱 *</span><input id="customRecipeName" required placeholder="例如：阿嬤的滷肉"></label>
+      <div class="form-grid">
+        <label class="field"><span>料理時間（分鐘）</span><input id="customRecipeMinutes" type="number" min="1" value="30"></label>
+        <label class="field"><span>份量（人）</span><input id="customRecipeServings" type="number" min="1" value="2"></label>
+      </div>
+      <label class="field"><span>標籤</span><input id="customRecipeTags" placeholder="家常、雞肉、湯；以逗號分隔"></label>
+      <label class="field"><span>材料與用量 *</span><textarea id="customRecipeIngredients" rows="6" required placeholder="每行一項，例如：
+雞肉 300 公克
+雞蛋 2 顆
+洋蔥 1 顆"></textarea></label>
+      <label class="field"><span>料理步驟 *</span><textarea id="customRecipeSteps" rows="7" required placeholder="每行一個步驟，例如：
+雞肉切塊。
+洋蔥炒香後加入雞肉。
+調味後煮至熟透。"></textarea></label>
+      <label class="field"><span>原始文字／備註</span><textarea id="customRecipeRawText" rows="4" placeholder="可把截圖旁的文字貼到這裡，方便日後核對。"></textarea></label>
+      <button class="primary-btn full" type="submit">保存至我的食譜庫</button>
+    </form>
+  </dialog>
+
+  <template id="emptyTemplate"><div class="empty-state"><div>🧺</div><strong>目前沒有資料</strong><span>新增第一筆資料後會顯示在這裡</span></div></template>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
